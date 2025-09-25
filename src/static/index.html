@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agente Virtual - Desenvolvimento de Sistemas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ecf0f1;
+            margin-bottom: 30px;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #7f8c8d;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .project-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .project-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .project-card p {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        
+        .project-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #95a5a6;
+        }
+        
+        .code-output {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Agente Virtual</h1>
+            <p>Desenvolvimento Automatizado de Sistemas e Bancos de Dados</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('criar-projeto')">Criar Projeto</button>
+                <button class="tab" onclick="showTab('meus-projetos')">Meus Projetos</button>
+                <button class="tab" onclick="showTab('gerar-codigo')">Gerar Código</button>
+            </div>
+            
+            <!-- Tab: Criar Projeto -->
+            <div id="criar-projeto" class="tab-content active">
+                <h2>Criar Novo Projeto</h2>
+                <form id="form-projeto">
+                    <div class="form-group">
+                        <label for="nome-projeto">Nome do Projeto</label>
+                        <input type="text" id="nome-projeto" name="nome" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descricao-projeto">Descrição</label>
+                        <textarea id="descricao-projeto" name="descricao" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tipo-sistema">Tipo de Sistema</label>
+                        <select id="tipo-sistema" name="tipo_sistema" required>
+                            <option value="">Selecione...</option>
+                            <option value="web">Aplicação Web</option>
+                            <option value="api">API REST</option>
+                            <option value="desktop">Aplicação Desktop</option>
+                            <option value="mobile">Aplicação Mobile</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tipo-banco">Tipo de Banco de Dados</label>
+                        <select id="tipo-banco" name="tipo_banco" required>
+                            <option value="">Selecione...</option>
+                            <option value="sqlite">SQLite</option>
+                            <option value="postgresql">PostgreSQL</option>
+                            <option value="mysql">MySQL</option>
+                            <option value="mongodb">MongoDB</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn">Criar Projeto</button>
+                </form>
+            </div>
+            
+            <!-- Tab: Meus Projetos -->
+            <div id="meus-projetos" class="tab-content">
+                <h2>Meus Projetos</h2>
+                <div id="lista-projetos">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Carregando projetos...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: Gerar Código -->
+            <div id="gerar-codigo" class="tab-content">
+                <h2>Gerar Código do Sistema</h2>
+                <div class="form-group">
+                    <label for="projeto-codigo">Selecionar Projeto</label>
+                    <select id="projeto-codigo">
+                        <option value="">Carregando projetos...</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-success" onclick="gerarCodigo()">Gerar Código</button>
+                
+                <div id="codigo-gerado" style="display: none;">
+                    <h3>Código Gerado</h3>
+                    <div class="code-output" id="output-codigo"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let projetos = [];
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarProjetos();
+            
+            // Event listener para o formulário de projeto
+            document.getElementById('form-projeto').addEventListener('submit', criarProjeto);
+        });
+        
+        // Função para mostrar tabs
+        function showTab(tabName) {
+            // Esconder todas as tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Remover classe active de todos os botões
+            const tabButtons = document.querySelectorAll('.tab');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            
+            // Mostrar tab selecionada
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Recarregar dados se necessário
+            if (tabName === 'meus-projetos') {
+                carregarProjetos();
+            }
+        }
+        
+        // Função para criar projeto
+        async function criarProjeto(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const projeto = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('/api/projetos', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(projeto)
+                });
+                
+                if (response.ok) {
+                    const novoProjeto = await response.json();
+                    mostrarAlerta('Projeto criado com sucesso!', 'success');
+                    event.target.reset();
+                    carregarProjetos();
+                } else {
+                    throw new Error('Erro ao criar projeto');
+                }
+            } catch (error) {
+                mostrarAlerta('Erro ao criar projeto: ' + error.message, 'error');
+            }
+        }
+        
+        // Função para carregar projetos
+        async function carregarProjetos() {
+            try {
+                const response = await fetch('/api/projetos');
+                projetos = await response.json();
+                
+                // Atualizar lista de projetos
+                const listaProjetos = document.getElementById('lista-projetos');
+                if (projetos.length === 0) {
+                    listaProjetos.innerHTML = '<p>Nenhum projeto encontrado. Crie seu primeiro projeto!</p>';
+                } else {
+                    listaProjetos.innerHTML = projetos.map(projeto => `
+                        <div class="project-card">
+                            <h3>${projeto.nome}</h3>
+                            <p>${projeto.descricao || 'Sem descrição'}</p>
+                            <div class="project-meta">
+                                <span>Tipo: ${projeto.tipo_sistema}</span>
+                                <span>Banco: ${projeto.tipo_banco}</span>
+                                <span>Status: ${projeto.status}</span>
+                            </div>
+                            <div style="margin-top: 15px;">
+                                <button class="btn btn-success" onclick="gerarCodigoProjeto(${projeto.id})">Gerar Código</button>
+                                <button class="btn btn-danger" onclick="excluirProjeto(${projeto.id})">Excluir</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                
+                // Atualizar select de projetos na aba de gerar código
+                const selectProjeto = document.getElementById('projeto-codigo');
+                selectProjeto.innerHTML = projetos.length === 0 
+                    ? '<option value="">Nenhum projeto disponível</option>'
+                    : '<option value="">Selecione um projeto...</option>' + 
+                      projetos.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+                
+            } catch (error) {
+                document.getElementById('lista-projetos').innerHTML = 
+                    '<p>Erro ao carregar projetos: ' + error.message + '</p>';
+            }
+        }
+        
+        // Função para gerar código
+        async function gerarCodigo() {
+            const projetoId = document.getElementById('projeto-codigo').value;
+            if (!projetoId) {
+                mostrarAlerta('Selecione um projeto primeiro', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/projetos/${projetoId}/gerar-codigo`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    const codigo = await response.json();
+                    mostrarCodigoGerado(codigo);
+                } else {
+                    throw new Error('Erro ao gerar código');
+                }
+            } catch (error) {
+                mostrarAlerta('Erro ao gerar código: ' + error.message, 'error');
+            }
+        }
+        
+        // Função para gerar código de um projeto específico
+        async function gerarCodigoProjeto(projetoId) {
+            try {
+                const response = await fetch(`/api/projetos/${projetoId}/gerar-codigo`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    const codigo = await response.json();
+                    mostrarCodigoGerado(codigo);
+                    showTab('gerar-codigo');
+                } else {
+                    throw new Error('Erro ao gerar código');
+                }
+            } catch (error) {
+                mostrarAlerta('Erro ao gerar código: ' + error.message, 'error');
+            }
+        }
+        
+        // Função para mostrar código gerado
+        function mostrarCodigoGerado(codigo) {
+            const output = document.getElementById('output-codigo');
+            const container = document.getElementById('codigo-gerado');
+            
+            let codigoFormatado = 'CÓDIGO GERADO PARA O SISTEMA\n';
+            codigoFormatado += '================================\n\n';
+            
+            // Modelos
+            if (Object.keys(codigo.models).length > 0) {
+                codigoFormatado += 'MODELOS (models/):\n';
+                codigoFormatado += '-----------------\n';
+                for (const [nome, model] of Object.entries(codigo.models)) {
+                    codigoFormatado += `\n# ${nome}.py\n`;
+                    codigoFormatado += model + '\n';
+                }
+            }
+            
+            // Rotas
+            if (Object.keys(codigo.routes).length > 0) {
+                codigoFormatado += '\nROTAS (routes/):\n';
+                codigoFormatado += '----------------\n';
+                for (const [nome, route] of Object.entries(codigo.routes)) {
+                    codigoFormatado += `\n# ${nome}.py\n`;
+                    codigoFormatado += route + '\n';
+                }
+            }
+            
+            // Schema do banco
+            if (codigo.database_schema) {
+                codigoFormatado += '\nSCHEMA DO BANCO DE DADOS:\n';
+                codigoFormatado += '------------------------\n';
+                codigoFormatado += JSON.stringify(codigo.database_schema, null, 2) + '\n';
+            }
+            
+            // Requirements
+            if (codigo.requirements && codigo.requirements.length > 0) {
+                codigoFormatado += '\nDEPENDÊNCIAS (requirements.txt):\n';
+                codigoFormatado += '-------------------------------\n';
+                codigoFormatado += codigo.requirements.join('\n') + '\n';
+            }
+            
+            output.textContent = codigoFormatado;
+            container.style.display = 'block';
+        }
+        
+        // Função para excluir projeto
+        async function excluirProjeto(projetoId) {
+            if (!confirm('Tem certeza que deseja excluir este projeto?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/projetos/${projetoId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    mostrarAlerta('Projeto excluído com sucesso!', 'success');
+                    carregarProjetos();
+                } else {
+                    throw new Error('Erro ao excluir projeto');
+                }
+            } catch (error) {
+                mostrarAlerta('Erro ao excluir projeto: ' + error.message, 'error');
+            }
+        }
+        
+        // Função para mostrar alertas
+        function mostrarAlerta(mensagem, tipo) {
+            const alerta = document.createElement('div');
+            alerta.className = `alert alert-${tipo}`;
+            alerta.textContent = mensagem;
+            
+            const container = document.querySelector('.main-content');
+            container.insertBefore(alerta, container.firstChild);
+            
+            setTimeout(() => {
+                alerta.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
